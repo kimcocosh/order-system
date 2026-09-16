@@ -342,6 +342,26 @@
 </div>
 
 <!-- 완료 화면 -->
+<!-- 추석 안내 팝업 -->
+<div id="chuseok-popup" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:9999;align-items:center;justify-content:center;padding:16px">
+  <div style="background:#fff;border-radius:16px;padding:24px;max-width:360px;width:100%;box-shadow:0 8px 32px rgba(0,0,0,.2)">
+    <div style="font-size:1.5rem;text-align:center;margin-bottom:8px">🌕</div>
+    <h3 style="text-align:center;margin-bottom:16px;font-size:1rem;color:#212529">추석 연휴 배송 안내</h3>
+    <div style="font-size:.85rem;line-height:1.8;color:#333;white-space:pre-line">풍요롭고 행복한 한가위 보내시길 바라며, 2026년 추석 연휴 배송 및 휴무 일정을 안내드립니다.
+
+📌 신선식품 배송 마감일 : 9월 21일(월)
+📌 양조장 휴무 : 9월 24일(목) ~ 26일(토)
+📌 배송 재개일 : 9월 28일(월)
+
+9월 22일(화)과 23일(수)은 양조장 직접 픽업 및 퀵배송으로만 주문이 가능합니다.
+
+※ 9월 24일~26일은 추석 연휴로 양조장도 휴무입니다.
+
+주문 및 배송 일정 참고하시어 이용 부탁드립니다.</div>
+    <button onclick="document.getElementById('chuseok-popup').style.display='none'" style="width:100%;margin-top:16px;padding:12px;background:#2d6a4f;color:#fff;border:none;border-radius:10px;font-size:.95rem;font-weight:700;cursor:pointer">확인했습니다</button>
+  </div>
+</div>
+
 <div id="screen-done" class="screen-center" style="display:none">
   <div class="icon">✅</div>
   <h2>주문이 접수되었습니다!</h2>
@@ -363,7 +383,7 @@
   // 상단 안내문구
   const NOTICE_LINES = [
     '⚠️ 재고 상황에 따라 주문이 제한될 수 있습니다. 재고 부족 시 별도 안내드립니다.',
-    '🕒 주문 취소는 당일 오후 3시 이전까지만 가능합니다. 이후에는 포장이 진행되어 취소가 어렵습니다.',
+    '🕒 주문 취소는 당일 오후 2시 이전까지만 가능합니다. 이후에는 포장이 진행되어 취소가 어렵습니다. 취소 필요 시 개인 연락 부탁드립니다.',
     '📦 500ml 9도 (오리지널·새콤·옥수수·고구마·바나나·망고·패션후르츠·블러드오렌지·말차·토마토·블루베리·파인애플) — 14병 단위로만 주문 가능 (14병, 28병, 42병... / 혼합 가능)',
     '📦 750ml (라이트&드라이·옥수수7도·생쌀9도·옥주6) — 최소 20병',
     '📦 500ml + 750ml 혼합 주문 시 — 합계 최소 20병',
@@ -426,6 +446,11 @@
       renderForm();
       show('screen-form');
       loadMyOrders();
+      // 추석 안내 팝업 (9월 28일 이전까지만)
+      const today = new Date();
+      if (today < new Date('2026-09-28')) {
+        document.getElementById('chuseok-popup').style.display = 'flex';
+      }
     } catch (e) {
       showError();
     }
@@ -629,17 +654,17 @@
 
       // 취소 버튼 설정
       const now = new Date();
-      const isAfterDeadline = now.getHours() >= 15;
+      const isAfterDeadline = now.getHours() >= 14;
       const cancelBtn    = document.getElementById('btn-cancel-order');
       const cancelNotice = document.getElementById('cancel-notice');
       if (isAfterDeadline) {
         cancelBtn.disabled = true;
         cancelBtn.style.opacity = '0.4';
         cancelBtn.style.cursor  = 'not-allowed';
-        cancelNotice.textContent = '오후 3시 이후에는 취소가 불가합니다.';
+        cancelNotice.textContent = '오후 2시 이후에는 취소가 불가합니다. 취소 필요 시 개인 연락 부탁드립니다.';
       } else {
         cancelBtn.dataset.rowIndex = res.rowIndex || '';
-        cancelNotice.textContent = '오후 3시 이전까지 취소 가능합니다.';
+        cancelNotice.textContent = '오후 2시 이전까지 취소 가능합니다.';
       }
       show('screen-done');
     } catch (e) {
@@ -670,7 +695,7 @@
       const section = document.getElementById('my-orders-section');
       const list    = document.getElementById('my-orders-list');
       const now     = new Date();
-      const isAfterDeadline = now.getHours() >= 15;
+      const isAfterDeadline = now.getHours() >= 14;
 
       list.innerHTML = orders.map(o => {
         const ts   = new Date(o['타임스탬프']);
@@ -689,7 +714,7 @@
             <button class="btn-my-cancel"
               ${!canCancel ? 'disabled' : ''}
               onclick="cancelMyOrder(${o.rowIndex}, this)">
-              ${isCancelled ? '취소됨' : isDone ? '처리완료' : isAfterDeadline ? '취소불가(3시 이후)' : '주문 취소'}
+              ${isCancelled ? '취소됨' : isDone ? '처리완료' : isAfterDeadline ? '취소불가(2시 이후)' : '주문 취소'}
             </button>
           </div>`;
       }).join('');
