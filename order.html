@@ -495,7 +495,20 @@
     const list = document.getElementById('item-list');
     list.innerHTML = '';
 
+    const GROUP_HEADERS = {
+      [G_500[0]]:  '── 옥주 9도 500ml ──────────',
+      [G_750[0]]:  '── 750ml ────────────────────',
+      [G_GLASS[0]]:'── 유리병 ───────────────────',
+    };
+
     products.forEach(p => {
+      if (GROUP_HEADERS[p.name]) {
+        const hdr = document.createElement('div');
+        hdr.style.cssText = 'padding:10px 4px 4px;font-size:.75rem;color:#6c757d;font-weight:600;letter-spacing:.03em';
+        hdr.textContent = GROUP_HEADERS[p.name];
+        list.appendChild(hdr);
+      }
+
       const qty         = stock[p.name] ?? 0;
       const alwaysOk    = (ALWAYS_AVAILABLE[client.name] || []).includes(p.name);
       const isOut       = qty === 0 && !alwaysOk;
