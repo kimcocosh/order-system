@@ -526,23 +526,30 @@
   // ══════════════════════════════════════════════════════
   // ★ 박스 수량 계산 설정
   const BOX_GROUPS = [
-    { capacity: 28, items: ['오리지널(달콤)','새콤','옥수수','고구마','바나나','망고','패션후르츠','블러드오렌지','말차','토마토','블루베리','파인애플'] },
+    { capacity: 28, items: ['오리지널(달콤)','새콤','옥수수','고구마','바나나','망고','패션후르츠','블러드오렌지','말차','토마토','파인애플'] },
     { capacity: 20, items: ['옥수수7도','달콤막걸리 9도','옥주6 쌀','옥주6 고구마'] },
     { capacity: 6,  items: ['이밤에취해','옥주15-감','옥주15-신','옥주15-무'] },
   ];
 
   function calcBoxes(itemStr) {
-    // "망고 10 패션후르츠 5" 형식 파싱
     const tokens = (itemStr || '').trim().split(/\s+/);
     const qtyMap = {};
     for (let i = 0; i + 1 < tokens.length; i += 2) {
       qtyMap[tokens[i]] = parseInt(tokens[i+1]) || 0;
     }
+    const qty500   = BOX_GROUPS[0].items.reduce((s, n) => s + (qtyMap[n] || 0), 0);
+    const qty750   = BOX_GROUPS[1].items.reduce((s, n) => s + (qtyMap[n] || 0), 0);
+    const qtyGlass = BOX_GROUPS[2].items.reduce((s, n) => s + (qtyMap[n] || 0), 0);
+
     let total = 0;
-    BOX_GROUPS.forEach(g => {
-      const groupQty = g.items.reduce((s, n) => s + (qtyMap[n] || 0), 0);
-      if (groupQty > 0) total += Math.ceil(groupQty / g.capacity);
-    });
+    // 500ml+750ml 혼합이면 합산 20병/박스, 각 단독이면 각자 기준
+    if (qty500 > 0 && qty750 > 0) {
+      total += Math.ceil((qty500 + qty750) / 20);
+    } else {
+      if (qty500 > 0) total += Math.ceil(qty500 / 28);
+      if (qty750 > 0) total += Math.ceil(qty750 / 20);
+    }
+    if (qtyGlass > 0) total += Math.ceil(qtyGlass / 6);
     return total || 1;
   }
 
