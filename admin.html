@@ -531,18 +531,26 @@
     { capacity: 6,  items: ['이밤에취해','옥주15-감','옥주15-신','옥주15-무'] },
   ];
 
-  function calcBoxes(itemStr) {
-    const tokens = (itemStr || '').trim().split(/\s+/);
+  function parseItemStr(itemStr) {
+    // 품목명에 띄어쓰기가 있을 수 있으므로 품목명 목록으로 역매칭
+    const allNames = BOX_GROUPS.flatMap(g => g.items).sort((a, b) => b.length - a.length);
     const qtyMap = {};
-    for (let i = 0; i + 1 < tokens.length; i += 2) {
-      qtyMap[tokens[i]] = parseInt(tokens[i+1]) || 0;
+    let str = (itemStr || '').trim();
+    for (const name of allNames) {
+      const re = new RegExp(name.replace(/[.*+?^${}()|[\]\\&]/g, '\\$&') + '\\s+(\\d+)', 'g');
+      let m;
+      while ((m = re.exec(str)) !== null) qtyMap[name] = (qtyMap[name] || 0) + parseInt(m[1]);
     }
+    return qtyMap;
+  }
+
+  function calcBoxes(itemStr) {
+    const qtyMap  = parseItemStr(itemStr);
     const qty500   = BOX_GROUPS[0].items.reduce((s, n) => s + (qtyMap[n] || 0), 0);
     const qty750   = BOX_GROUPS[1].items.reduce((s, n) => s + (qtyMap[n] || 0), 0);
     const qtyGlass = BOX_GROUPS[2].items.reduce((s, n) => s + (qtyMap[n] || 0), 0);
 
     let total = 0;
-    // 500ml+750ml 혼합이면 합산 20병/박스, 각 단독이면 각자 기준
     if (qty500 > 0 && qty750 > 0) {
       total += Math.ceil((qty500 + qty750) / 20);
     } else {
